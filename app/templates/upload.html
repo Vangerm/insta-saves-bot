@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Insta-saves — загрузка архива</title>
+<style>
+  :root{
+    --bg:#f6f4ef; --card:#fff; --ink:#17171c; --muted:#6b6b78; --line:rgba(23,23,28,.10);
+    --accent:#ee2a7b; --grad:linear-gradient(135deg,#f9ce34 0%,#ee2a7b 48%,#6228d7 100%);
+    --ok:#0f9f6e; --err:#d33a2c; --soft:#fdf0f6;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{--bg:#0d0e15;--card:#161724;--ink:#f4f4f8;--muted:#a2a2b5;--line:rgba(255,255,255,.12);
+      --soft:#211827;--ok:#3fd39a;--err:#ff7a6b;}
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Arial,sans-serif;
+    padding:18px 14px 40px;line-height:1.45}
+  .wrap{max-width:560px;margin:0 auto}
+  h1{font-size:24px;letter-spacing:-.02em;margin:8px 0 4px}
+  .lead{color:var(--muted);margin:0 0 18px;font-size:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;
+    box-shadow:0 6px 24px rgba(20,20,40,.05)}
+  .card h2{font-size:15px;margin:0 0 12px;letter-spacing:-.01em}
+  .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .drop{border:2px dashed var(--line);border-radius:14px;padding:24px 14px;text-align:center;cursor:pointer;
+    transition:.15s;background:var(--soft)}
+  .drop.over{border-color:var(--accent);background:#ffe9f3}
+  .drop .ico{font-size:30px}
+  .drop p{margin:6px 0 0;font-size:13px;color:var(--muted)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;cursor:pointer;
+    border-radius:12px;padding:12px 16px;font-size:14px;font-weight:600;font-family:inherit}
+  .btn-primary{background:var(--grad);color:#fff;width:100%;margin-top:12px}
+  .btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line);padding:9px 13px;font-size:13px}
+  .btn:disabled{opacity:.5;cursor:default}
+  .row{display:flex;gap:8px;align-items:center}
+  input[type=url]{flex:1;min-width:0;border:1px solid var(--line);background:transparent;color:var(--ink);
+    border-radius:11px;padding:11px 12px;font-size:14px;font-family:inherit}
+  .msg{font-size:13px;margin-top:10px;min-height:18px;white-space:pre-wrap}
+  .msg.ok{color:var(--ok)} .msg.err{color:var(--err)} .msg.muted{color:var(--muted)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+  .stat{background:var(--soft);border-radius:12px;padding:10px;text-align:center}
+  .stat b{display:block;font-size:19px} .stat span{font-size:11px;color:var(--muted)}
+  a.link{color:var(--accent);font-weight:600;text-decoration:none}
+  .status-line{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}
+  .status-line:last-child{border-bottom:0}
+  .status-line .k{color:var(--muted)}
+  .status-line .v{text-align:right;max-width:62%;word-break:break-word}
+  .small{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Insta-saves <span class="grad">· загрузка</span></h1>
+  <p class="lead">Архив официальной выгрузки Instagram обновит вашу страницу сохранёнок.</p>
+
+  <div class="card">
+    <div class="stats">
+      <div class="stat"><b id="stItems">—</b><span>сохранёнок</span></div>
+      <div class="stat"><b id="stVersion">—</b><span>версия страницы</span></div>
+      <div class="stat"><b id="stUpdated">—</b><span>обновлена</span></div>
+    </div>
+    <p style="margin:12px 0 0"><a class="link" id="openPage" href="#">Открыть мою страницу →</a></p>
+  </div>
+
+  <div class="card">
+    <h2>📦 Загрузить zip-архив</h2>
+    <div class="drop" id="drop">
+      <div class="ico">📥</div>
+      <p id="dropText">Нажмите или перетащите сюда zip официальной выгрузки Instagram</p>
+    </div>
+    <input type="file" id="fileInput" accept=".zip,application/zip" hidden>
+    <button class="btn btn-primary" id="uploadBtn" disabled>Загрузить архив</button>
+    <div class="msg muted" id="uploadMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>📁 Google Drive — ежедневная синхронизация</h2>
+    <p class="small" style="margin:0 0 10px">Вставьте ссылку на zip-файл или папку с zip-архивами. Раз в день система сама проверит Drive и обновит страницу, если архив изменился. Файл/папка должны быть доступны сервисному аккаунту или по ссылке.</p>
+    <div class="row">
+      <input type="url" id="driveUrl" placeholder="https://drive.google.com/drive/folders/...">
+      <button class="btn btn-ghost" id="driveSave">Сохранить</button>
+    </div>
+    <div class="msg muted" id="driveMsg"></div>
+    <div id="driveBox" style="display:none;margin-top:10px"></div>
+    <div class="row" style="margin-top:10px;gap:8px">
+      <button class="btn btn-ghost" id="driveSync" style="display:none">Проверить сейчас</button>
+      <button class="btn btn-ghost" id="driveDel" style="display:none">Отключить</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🕘 История</h2>
+    <div id="sources" class="small">Загрузок ещё не было.</div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const token = location.pathname.split("/").filter(Boolean).pop();
+  const api = (path, opts) => fetch(`/api/u/${token}${path}`, opts);
+  const $ = (id) => document.getElementById(id);
+  const fmtDate = (iso) => {
+    if (!iso) return "—";
+    const d = new Date(iso);
+    if (isNaN(d)) return "—";
+    return d.toLocaleString("ru-RU", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
+  };
+  const kindLabel = {zip_upload:"Zip-загрузка", drive_zip:"Google Drive", seed:"Начальная страница"};
+  let selectedFile = null;
+  let busy = false;
+
+  function setMsg(el, text, cls) { el.textContent = text || ""; el.className = "msg " + (cls || "muted"); }
+
+  function renderStatus(st) {
+    $("stItems").textContent = st.items_count;
+    $("stVersion").textContent = st.page_version || "—";
+    $("stUpdated").textContent = st.page_updated_at ? fmtDate(st.page_updated_at).split(",")[0] : "—";
+    const open = $("openPage");
+    if (st.items_count > 0 || st.page_version > 0) { open.style.display = "inline"; open.href = st.page_url; }
+    else open.style.display = "none";
+
+    const src = $("sources");
+    if (!st.sources || !st.sources.length) {
+      src.textContent = "Загрузок ещё не было.";
+    } else {
+      src.innerHTML = st.sources.map(s => {
+        const status = s.status === "done" ? "✓" : (s.status === "error" ? "✕" : "…");
+        const err = s.error ? `<div style="color:var(--err)">${escapeHtml(s.error)}</div>` : "";
+        return `<div class="status-line"><span class="k">${status} ${escapeHtml(kindLabel[s.kind] || s.kind)}${s.original_name ? " · " + escapeHtml(s.original_name) : ""}</span>
+          <span class="v">${s.status === "done" ? s.item_count + " шт." : ""} ${fmtDate(s.created_at)}${err}</span></div>`;
+      }).join("");
+    }
+
+    renderDrive(st.drive || {});
+  }
+
+  function renderDrive(d) {
+    const box = $("driveBox");
+    if (!d.configured) {
+      box.style.display = "none";
+      $("driveSync").style.display = "none";
+      $("driveDel").style.display = "none";
+      return;
+    }
+    box.style.display = "block";
+    $("driveSync").style.display = "inline-flex";
+    $("driveDel").style.display = "inline-flex";
+    const statusText = {pending:"ожидает проверки", checking:"проверяется…", ok:"работает", error:"ошибка"}[d.status] || d.status;
+    box.innerHTML = `
+      <div class="status-line"><span class="k">Ссылка</span><span class="v">${escapeHtml(d.url || "")}</span></div>
+      <div class="status-line"><span class="k">Статус</span><span class="v" style="color:${d.status==="error"?"var(--err)":(d.status==="ok"?"var(--ok)":"var(--muted)")}">${statusText}</span></div>
+      <div class="status-line"><span class="k">Последняя синхронизация</span><span class="v">${fmtDate(d.last_synced_at)}</span></div>
+      ${d.error ? `<div class="status-line"><span class="k">Ошибка</span><span class="v" style="color:var(--err)">${escapeHtml(d.error)}</span></div>` : ""}
+    `;
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+
+  async function refresh() {
+    try {
+      const r = await api("/status");
+      if (r.ok) renderStatus(await r.json());
+    } catch (e) {}
+  }
+
+  $("drop").addEventListener("click", () => $("fileInput").click());
+  $("fileInput").addEventListener("change", () => {
+    selectedFile = $("fileInput").files[0] || null;
+    $("uploadBtn").disabled = !selectedFile || busy;
+    $("dropText").textContent = selectedFile ? selectedFile.name : "Нажмите или перетащите сюда zip официальной выгрузки Instagram";
+  });
+  ["dragover","dragenter"].forEach(ev => $("drop").addEventListener(ev, e => { e.preventDefault(); $("drop").classList.add("over"); }));
+  ["dragleave","drop"].forEach(ev => $("drop").addEventListener(ev, e => { e.preventDefault(); $("drop").classList.remove("over"); }));
+  $("drop").addEventListener("drop", e => {
+    const f = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) { selectedFile = f; $("uploadBtn").disabled = busy; $("dropText").textContent = f.name; }
+  });
+
+  $("uploadBtn").addEventListener("click", async () => {
+    if (!selectedFile || busy) return;
+    busy = true;
+    $("uploadBtn").disabled = true;
+    $("fileInput").value = "";
+    setMsg($("uploadMsg"), "Загружаю и разбираю архив…", "muted");
+    const fd = new FormData();
+    fd.append("file", selectedFile);
+    try {
+      const r = await api("/upload", {method:"POST", body: fd});
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.detail || ("Ошибка " + r.status));
+      setMsg($("uploadMsg"), `Готово: ${data.total} сохранёнок (новых ${data.created}, обновлено ${data.updated}). Страница пересобрана.`, "ok");
+      selectedFile = null;
+      $("dropText").textContent = "Нажмите или перетащите сюда zip официальной выгрузки Instagram";
+      await refresh();
+    } catch (e) {
+      setMsg($("uploadMsg"), e.message || "Не удалось загрузить архив", "err");
+    } finally {
+      busy = false;
+      $("uploadBtn").disabled = !selectedFile;
+    }
+  });
+
+  $("driveSave").addEventListener("click", async () => {
+    const url = $("driveUrl").value.trim();
+    if (!url) return;
+    setMsg($("driveMsg"), "Сохраняю и проверяю ссылку…", "muted");
+    try {
+      const r = await api("/drive", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({url})});
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.detail || ("Ошибка " + r.status));
+      setMsg($("driveMsg"), "Ссылка сохранена, синхронизация запущена.", "ok");
+      await refresh();
+    } catch (e) { setMsg($("driveMsg"), e.message || "Ошибка", "err"); }
+  });
+
+  $("driveSync").addEventListener("click", async () => {
+    setMsg($("driveMsg"), "Запускаю проверку Drive…", "muted");
+    try {
+      const r = await api("/drive/sync", {method:"POST"});
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.detail || ("Ошибка " + r.status));
+      setMsg($("driveMsg"), "Проверка запущена.", "ok");
+      setTimeout(refresh, 1500);
+    } catch (e) { setMsg($("driveMsg"), e.message || "Ошибка", "err"); }
+  });
+
+  $("driveDel").addEventListener("click", async () => {
+    try {
+      await api("/drive", {method:"DELETE"});
+      setMsg($("driveMsg"), "Синхронизация отключена.", "ok");
+      await refresh();
+    } catch (e) { setMsg($("driveMsg"), "Ошибка", "err"); }
+  });
+
+  refresh();
+  setInterval(refresh, 5000);
+})();
+</script>
+</body>
+</html>
