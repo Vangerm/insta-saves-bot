@@ -37,8 +37,8 @@ class User(Base):
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
     )
 
-    items: Mapped[list["Item"]] = relationship(back_populates="user", cascade="all, delete-orphan")
-    page: Mapped["Page | None"] = relationship(back_populates="user", cascade="all, delete-orphan")
+    items: Mapped[list[Item]] = relationship(back_populates="user", cascade="all, delete-orphan")
+    page: Mapped[Page | None] = relationship(back_populates="user", cascade="all, delete-orphan")
 
 
 class Source(Base):

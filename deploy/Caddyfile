@@ -1,0 +1,11 @@
+{$APP_DOMAIN:saves.cbsboost.com}, {$FALLBACK_DOMAIN:130-17-0-215.sslip.io} {
+	encode zstd gzip
+	request_body {
+		max_size 200MB
+	}
+	reverse_proxy app:8000
+	header {
+		X-Robots-Tag "noindex, nofollow"
+		-Server
+	}
+}
