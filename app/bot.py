@@ -1,7 +1,6 @@
 """Telegram bot (aiogram 3, long polling)."""
 from __future__ import annotations
 
-import asyncio
 import html
 import io
 import logging
@@ -147,7 +146,7 @@ async def cmd_status(message: Message):
                 select(Source).where(Source.user_id == user.id).order_by(Source.created_at.desc()).limit(1)
             )
         ).scalars().first()
-    lines = [f"📊 <b>Статус</b>", f"Сохранёнок: <b>{count}</b>"]
+    lines = ["📊 <b>Статус</b>", f"Сохранёнок: <b>{count}</b>"]
     if page is not None:
         lines.append(f"Страница: версия {page.version}, обновлена {page.updated_at:%d.%m.%Y %H:%M} UTC")
     if latest is not None:

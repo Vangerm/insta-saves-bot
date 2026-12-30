@@ -4,14 +4,13 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from . import drive as drive_client
-from . import enrichment
-from . import repo
+from . import enrichment, repo
 from .config import Settings, get_settings
 from .models import DriveSource, Item, Page, User
 from .page import build_page_data, page_to_dict, render_page_html
@@ -30,7 +29,7 @@ class DriveSetupError(Exception):
 
 
 def _now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _run_parser(data: bytes, settings: Settings):
@@ -121,7 +120,7 @@ async def ingest_zip(
         status="done",
         item_count=len(items),
     )
-    page = await rebuild_page(session, user)
+    await rebuild_page(session, user)
     return {
         "total": len(items),
         "created": created,
@@ -183,12 +182,21 @@ async def rebuild_page(session: AsyncSession, user: User) -> Page:
     source_zip = (sources.original_name if sources else "") or ""
     export_date = (latest_date.isoformat() if latest_date else None) or _now().date().isoformat()
 
+    merged_categories: list[dict] | None = None
+    if enrichment_items and previous_categories:
+        # Keep the curated categories, but also add mechanical categories for
+        # collections that weren't in the curated taxonomy.
+        mechanical = build_page_data(parsed, export_date="2026-01-01")
+        known_ids = {item.get("id") for item in previous_categories if isinstance(item, dict)}
+        extra = [c.model_dump() for c in mechanical.categories if c.id not in known_ids]
+        merged_categories = list(previous_categories) + extra
+
     page_data = build_page_data(
         parsed,
         export_date=export_date,
         source_zip=source_zip,
         enrichment_items=enrichment_items,
-        enrichment_categories=previous_categories,
+        enrichment_categories=merged_categories if merged_categories is not None else previous_categories,
         collections_meta=previous_collections,
     )
     html = render_page_html(page_data)
@@ -277,7 +285,6 @@ async def sync_drive_for_user(user_id: int) -> dict:
             session, source.id, status="ok", error=None,
             last_checked_at=_now(), last_synced_at=_now(),
             last_remote_md5=fingerprint, last_remote_modified=remote.modified_time,
-            file_id=remote.file_id or source.file_id,
         )
         return {"changed": True, "error": None, "file": remote.name, **result}
 
