@@ -8,3 +8,4 @@ pydantic-settings==2.16.4
 python-multipart==0.0.37
 google-api-python-client==2.204.1
 google-auth==2.63.7
+httpx==0.29.0
