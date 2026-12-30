@@ -1,0 +1,900 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сохранёнки из Instagram — разобранный архив</title>
+<script>
+  (function(){try{var t=localStorage.getItem("insta-saves-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){}})();
+</script>
+<style>
+  :root {
+    --bg: #f6f4ef;
+    --card: #ffffff;
+    --ink: #17171c;
+    --muted: #6b6b78;
+    --line: rgba(23, 23, 28, .09);
+    --accent: #ee2a7b;
+    --grad: linear-gradient(135deg, #f9ce34 0%, #ee2a7b 48%, #6228d7 100%);
+    --shadow-sm: 0 2px 10px rgba(20, 20, 40, .04), 0 1px 2px rgba(20, 20, 40, .03);
+    --shadow: 0 18px 50px rgba(20, 20, 40, .10), 0 3px 10px rgba(20, 20, 40, .05);
+    color-scheme: light;
+  }
+  [data-theme="dark"] {
+    --bg: #0d0e15;
+    --card: #161724;
+    --ink: #f4f4f8;
+    --muted: #a2a2b5;
+    --line: rgba(255, 255, 255, .10);
+    --accent: #ff5fa2;
+    --shadow-sm: 0 2px 10px rgba(0, 0, 0, .22);
+    --shadow: 0 20px 60px rgba(0, 0, 0, .45);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+  body.modal-open { overflow: hidden; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; cursor: pointer; }
+  .container { width: min(1160px, 100% - 40px); margin: 0 auto; }
+  .bg-ornament {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(900px 620px at 6% -8%, rgba(238, 42, 123, .14), transparent 62%),
+      radial-gradient(820px 540px at 100% 0%, rgba(98, 40, 215, .13), transparent 60%),
+      radial-gradient(760px 520px at 50% 108%, rgba(249, 206, 52, .15), transparent 60%);
+  }
+  [data-theme="dark"] .bg-ornament {
+    background:
+      radial-gradient(900px 620px at 6% -8%, rgba(238, 42, 123, .18), transparent 62%),
+      radial-gradient(820px 540px at 100% 0%, rgba(98, 40, 215, .22), transparent 60%),
+      radial-gradient(760px 520px at 50% 108%, rgba(249, 206, 52, .08), transparent 60%);
+  }
+
+  /* Top bar */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner {
+    display: flex; align-items: center; gap: 14px;
+    min-height: 70px; padding: 10px 0; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; margin-right: auto; }
+  .brand-mark {
+    width: 40px; height: 40px; border-radius: 13px; background: var(--grad);
+    display: grid; place-items: center; color: #fff; flex-shrink: 0;
+    box-shadow: 0 8px 20px rgba(238, 42, 123, .28);
+  }
+  .brand-mark svg { width: 21px; height: 21px; }
+  .brand-text { display: flex; flex-direction: column; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; font-size: 17px; }
+  .brand-text small { font-size: 10.5px; font-weight: 700; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; margin-top: 2px; }
+  .search-wrap { position: relative; width: min(340px, 100%); }
+  .search-wrap > svg {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    width: 17px; height: 17px; color: var(--muted); pointer-events: none;
+  }
+  #searchInput {
+    width: 100%; height: 44px; border-radius: 14px; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink); padding: 0 38px 0 40px;
+    font-size: 14px; outline: none; transition: border-color .18s ease, box-shadow .18s ease;
+    box-shadow: var(--shadow-sm);
+  }
+  #searchInput::placeholder { color: var(--muted); opacity: .8; }
+  #searchInput:focus {
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent);
+  }
+  .search-clear {
+    position: absolute; right: 9px; top: 50%; transform: translateY(-50%);
+    width: 26px; height: 26px; border-radius: 50%; border: 0; background: var(--bg);
+    color: var(--muted); display: none; place-items: center; font-size: 12px;
+  }
+  .search-wrap.has-value .search-clear { display: grid; }
+  .search-clear:hover { color: var(--ink); }
+  .theme-toggle {
+    width: 44px; height: 44px; border-radius: 14px; border: 1px solid var(--line);
+    background: var(--card); display: grid; place-items: center; font-size: 18px;
+    transition: transform .18s ease, border-color .18s ease; flex-shrink: 0;
+  }
+  .theme-toggle:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+
+  /* Hero */
+  .hero { display: grid; grid-template-columns: 1.35fr .65fr; gap: 34px; align-items: end; padding: 54px 0 22px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 750;
+    letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+    background: color-mix(in srgb, var(--card) 72%, transparent); border: 1px solid var(--line);
+    border-radius: 999px; padding: 7px 12px;
+  }
+  .eyebrow .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--grad); flex-shrink: 0; }
+  .hero h1 {
+    font-size: clamp(36px, 4.8vw, 64px); line-height: 1.04; letter-spacing: -.055em;
+    margin: 20px 0 18px; font-weight: 850;
+  }
+  .grad { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { font-size: clamp(15.5px, 1.4vw, 18px); color: var(--muted); max-width: 650px; line-height: 1.55; margin: 0 0 26px; }
+  .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px 18px; border-radius: 14px; font-weight: 750; font-size: 14px;
+    border: 1px solid transparent; transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    white-space: nowrap;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary { background: var(--ink); color: var(--bg); box-shadow: 0 10px 24px rgba(0, 0, 0, .16); }
+  [data-theme="dark"] .btn-primary { background: #fff; color: #111; box-shadow: 0 10px 26px rgba(0, 0, 0, .4); }
+  .btn-ghost { background: var(--card); border-color: var(--line); color: var(--ink); }
+  .btn-ghost:hover { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+  .hero-stats { display: grid; gap: 12px; }
+  .stat-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+    padding: 16px 18px; display: flex; align-items: center; gap: 14px; box-shadow: var(--shadow-sm);
+  }
+  .stat-ico { width: 42px; height: 42px; border-radius: 13px; background: var(--bg); display: grid; place-items: center; font-size: 20px; flex-shrink: 0; }
+  .stat-num { font-size: 28px; font-weight: 850; letter-spacing: -.04em; line-height: 1; }
+  .stat-label { font-size: 12.5px; color: var(--muted); font-weight: 650; margin-top: 3px; }
+
+  /* Section heading */
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 18px; margin: 38px 0 18px; flex-wrap: wrap; }
+  .section-head h2 { font-size: 24px; letter-spacing: -.03em; margin: 0; }
+  .section-head p { margin: 0; color: var(--muted); font-size: 13.5px; }
+
+  /* Category cards */
+  .category-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 16px; }
+  .cat-card {
+    position: relative; display: flex; flex-direction: column; min-height: 236px;
+    padding: 22px; border-radius: 24px; background: var(--card);
+    border: 1px solid var(--line); box-shadow: var(--shadow-sm); overflow: hidden;
+    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+  }
+  .cat-card::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .95;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--c, var(--accent)) 12%, transparent), transparent 56%);
+  }
+  .cat-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); border-color: color-mix(in srgb, var(--c, var(--accent)) 38%, var(--line)); }
+  .cat-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; position: relative; }
+  .cat-icon {
+    width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center;
+    font-size: 26px; background: color-mix(in srgb, var(--c, var(--accent)) 15%, var(--card)); flex-shrink: 0;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c, var(--accent)) 16%, transparent);
+  }
+  .cat-count {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 800;
+    background: color-mix(in srgb, var(--c, var(--accent)) 12%, var(--card));
+    color: var(--c, var(--accent)); padding: 5px 10px; border-radius: 999px;
+  }
+  .cat-card h3 { margin: 0 0 7px; font-size: 20px; letter-spacing: -.025em; position: relative; }
+  .cat-card > p { margin: 0 0 14px; color: var(--muted); font-size: 13.5px; line-height: 1.45; position: relative; flex: 1; }
+  .cat-preview { display: flex; flex-direction: column; gap: 4px; margin-bottom: 16px; position: relative; }
+  .cat-preview span { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cat-preview span::before { content: "·"; margin-right: 6px; color: var(--c, var(--accent)); font-weight: 900; }
+  .cat-preview span.more::before { content: ""; margin: 0; }
+  .cat-preview span.more { color: var(--c, var(--accent)); font-weight: 750; }
+  .cat-link {
+    display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 800;
+    color: var(--c, var(--accent)); position: relative;
+  }
+  .cat-link .arrow { transition: transform .2s ease; }
+  .cat-card:hover .cat-link .arrow { transform: translateX(4px); }
+
+  /* Collections */
+  .collection-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .collection-card {
+    display: flex; align-items: center; gap: 13px; padding: 16px; border-radius: 18px;
+    background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+  }
+  .collection-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: color-mix(in srgb, var(--accent) 32%, var(--line)); }
+  .col-icon {
+    width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; font-size: 21px;
+    background: color-mix(in srgb, var(--accent) 10%, var(--card)); flex-shrink: 0;
+  }
+  .collection-card h3 { margin: 0; font-size: 15.5px; display: flex; gap: 8px; align-items: center; }
+  .collection-card h3 .count { font-size: 11px; font-weight: 800; color: var(--muted); background: var(--bg); padding: 2px 7px; border-radius: 999px; }
+  .collection-card p { margin: 3px 0 0; font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+  .collection-card .arrow { margin-left: auto; color: var(--muted); flex-shrink: 0; }
+
+  /* Archive note */
+  .archive-note {
+    margin: 44px 0 10px; padding: 24px; border-radius: 24px; background: var(--card);
+    border: 1px dashed color-mix(in srgb, var(--ink) 20%, transparent);
+    display: grid; grid-template-columns: 56px 1fr; gap: 18px; align-items: start;
+  }
+  .archive-note .big-ico { width: 56px; height: 56px; border-radius: 18px; background: var(--grad); display: grid; place-items: center; font-size: 26px; }
+  .archive-note h3 { margin: 0 0 8px; font-size: 18px; letter-spacing: -.02em; }
+  .archive-note p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
+  .archive-note p + p { margin-top: 7px; }
+
+  /* Views */
+  .view { animation: fadeUp .35s ease both; padding-bottom: 20px; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .back-link {
+    display: inline-flex; align-items: center; gap: 8px; margin: 28px 0 20px;
+    font-size: 13.5px; font-weight: 750; color: var(--muted); padding: 8px 13px;
+    border-radius: 12px; background: color-mix(in srgb, var(--card) 72%, transparent);
+    border: 1px solid var(--line); transition: color .18s ease, transform .18s ease, border-color .18s ease;
+  }
+  .back-link:hover { color: var(--ink); transform: translateX(-2px); border-color: color-mix(in srgb, var(--accent) 30%, var(--line)); }
+  .cat-header {
+    display: flex; gap: 20px; align-items: flex-start; padding: 26px; border-radius: 26px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--c, var(--accent)) 13%, var(--card)), var(--card) 66%);
+    border: 1px solid color-mix(in srgb, var(--c, var(--accent)) 24%, var(--line)); margin-bottom: 22px;
+  }
+  .cat-header .cat-icon { width: 72px; height: 72px; font-size: 36px; border-radius: 22px; }
+  .cat-header h1 { margin: 6px 0 8px; font-size: clamp(28px, 4vw, 44px); letter-spacing: -.045em; line-height: 1.05; }
+  .cat-header p { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 700px; line-height: 1.5; }
+  .cat-header .eyebrow { margin: 0; background: transparent; padding: 0; border: 0; color: color-mix(in srgb, var(--c, var(--accent)) 72%, var(--ink)); }
+
+  /* Items */
+  .items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; align-items: stretch; }
+  .item-card {
+    display: flex; flex-direction: column; padding: 20px; border-radius: 22px;
+    background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+    cursor: pointer; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; outline: none;
+  }
+  .item-card:hover, .item-card:focus-visible { transform: translateY(-4px); box-shadow: var(--shadow); border-color: color-mix(in srgb, var(--c, var(--accent)) 38%, var(--line)); }
+  .item-card:focus-visible { box-shadow: 0 0 0 4px color-mix(in srgb, var(--c, var(--accent)) 20%, transparent), var(--shadow); }
+  .item-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .type-badge {
+    display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px;
+    font-size: 11px; font-weight: 800; letter-spacing: .01em; white-space: nowrap;
+    background: color-mix(in srgb, var(--c, var(--accent)) 12%, var(--card));
+    color: color-mix(in srgb, var(--c, var(--accent)) 82%, var(--ink));
+  }
+  .item-date { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .item-card h3 { margin: 0 0 8px; font-size: 18px; line-height: 1.25; letter-spacing: -.025em; }
+  .item-card > p {
+    margin: 0 0 12px; color: var(--muted); font-size: 13.5px; line-height: 1.5;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .hl-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .hl-chip {
+    font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 8px;
+    background: var(--bg); color: var(--ink); opacity: .88; border: 1px solid var(--line);
+  }
+  .item-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .author-mini { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
+  .col-mini { font-size: 11px; font-weight: 700; color: var(--muted); background: var(--bg); border: 1px solid var(--line); padding: 2px 7px; border-radius: 999px; }
+  .open-hint { margin-left: auto; font-size: 12px; font-weight: 800; color: color-mix(in srgb, var(--c, var(--accent)) 82%, var(--ink)); white-space: nowrap; }
+
+  /* Search / empty */
+  .search-head { padding: 34px 0 6px; }
+  .search-head h1 { font-size: clamp(28px, 4vw, 42px); letter-spacing: -.045em; margin: 10px 0 8px; line-height: 1.1; }
+  .search-head p { color: var(--muted); margin: 0 0 22px; font-size: 14.5px; }
+  .empty-state {
+    margin: 20px 0 40px; padding: 40px 24px; border-radius: 24px; text-align: center;
+    background: var(--card); border: 1px dashed color-mix(in srgb, var(--ink) 20%, transparent);
+  }
+  .empty-state .big { font-size: 40px; margin-bottom: 8px; }
+  .empty-state h3 { margin: 0 0 6px; font-size: 20px; }
+  .empty-state p { margin: 0; color: var(--muted); font-size: 14px; }
+
+  /* Modal */
+  .modal {
+    position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center;
+    padding: 20px; background: rgba(10, 10, 16, .56); backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px); opacity: 0; transition: opacity .18s ease;
+  }
+  .modal[hidden] { display: none; }
+  .modal.show { opacity: 1; }
+  .modal-wrapper { position: relative; width: min(860px, 100%); max-height: calc(100vh - 40px); }
+  .modal-panel {
+    max-height: calc(100vh - 40px); overflow-y: auto; overscroll-behavior: contain;
+    border-radius: 28px; background: var(--card); border: 1px solid var(--line);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .35); transform: translateY(12px) scale(.985);
+    transition: transform .2s ease; scrollbar-width: thin;
+  }
+  .modal.show .modal-panel { transform: none; }
+  .modal-close {
+    position: absolute; top: 14px; right: 14px; z-index: 4; width: 40px; height: 40px;
+    border-radius: 50%; border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--card) 88%, transparent);
+    backdrop-filter: blur(10px); color: var(--ink); font-size: 16px;
+    display: grid; place-items: center; transition: transform .2s ease, background .2s ease, color .2s ease;
+  }
+  .modal-close:hover { transform: rotate(90deg); background: var(--ink); color: var(--bg); }
+  .modal-hero {
+    padding: 30px 30px 24px; border-bottom: 1px solid var(--line);
+    background: linear-gradient(150deg, color-mix(in srgb, var(--c, var(--accent)) 14%, var(--card)), var(--card) 70%);
+  }
+  .modal-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .cat-pill {
+    display: inline-flex; gap: 6px; align-items: center; font-size: 11px; font-weight: 800;
+    padding: 4px 10px; border-radius: 999px;
+    background: color-mix(in srgb, var(--c, var(--accent)) 14%, var(--card));
+    color: color-mix(in srgb, var(--c, var(--accent)) 82%, var(--ink));
+  }
+  .modal-hero h2 { margin: 0 0 12px; font-size: clamp(25px, 3.4vw, 38px); line-height: 1.08; letter-spacing: -.045em; padding-right: 38px; }
+  .modal-summary { margin: 0 0 16px; font-size: 15px; line-height: 1.58; color: var(--muted); }
+  .modal-hero .hl-row { margin-bottom: 16px; }
+  .modal-hero .hl-chip {
+    background: color-mix(in srgb, var(--c, var(--accent)) 10%, var(--card));
+    border-color: color-mix(in srgb, var(--c, var(--accent)) 20%, var(--line)); color: var(--ink);
+  }
+  .modal-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 12.5px; color: var(--muted); margin-bottom: 18px; }
+  .modal-meta a { color: var(--ink); font-weight: 700; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--ink) 25%, transparent); text-underline-offset: 3px; }
+  .modal-meta .handle { opacity: .72; }
+  .modal-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .modal-body { padding: 26px 30px 30px; }
+  .detail-section { margin-bottom: 24px; }
+  .detail-section:last-child { margin-bottom: 0; }
+  .detail-heading { margin: 0 0 10px; font-size: 17px; letter-spacing: -.02em; }
+  .detail-text { margin: 0; color: var(--ink); font-size: 14.5px; line-height: 1.62; }
+  .detail-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .detail-list li { position: relative; padding-left: 22px; font-size: 14px; line-height: 1.52; }
+  .detail-list li::before {
+    content: ""; position: absolute; left: 2px; top: .55em; width: 8px; height: 8px;
+    border-radius: 50%; background: var(--grad); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+  .detail-steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 10px; }
+  .detail-steps li {
+    counter-increment: step; position: relative; padding: 11px 14px 11px 46px;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 14px;
+    font-size: 14px; line-height: 1.52;
+  }
+  .detail-steps li::before {
+    content: counter(step); position: absolute; left: 11px; top: 9px; width: 26px; height: 26px;
+    border-radius: 50%; background: var(--grad); color: #fff; font-weight: 800; font-size: 13px;
+    display: grid; place-items: center;
+  }
+  .ingredient-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  .ingredient-card { padding: 16px; border-radius: 16px; background: var(--bg); border: 1px solid var(--line); }
+  .ingredient-card h4 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: color-mix(in srgb, var(--accent) 72%, var(--ink)); }
+  .ingredient-card ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  .ingredient-card li { position: relative; padding-left: 16px; font-size: 13.5px; line-height: 1.42; }
+  .ingredient-card li::before { content: ""; position: absolute; left: 0; top: .58em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .proscons-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .pc-col { padding: 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--bg); }
+  .pc-col.pros { background: color-mix(in srgb, #16a34a 7%, var(--card)); border-color: color-mix(in srgb, #16a34a 24%, var(--line)); }
+  .pc-col.cons { background: color-mix(in srgb, #e11d48 6%, var(--card)); border-color: color-mix(in srgb, #e11d48 22%, var(--line)); }
+  .pc-label { font-size: 11.5px; font-weight: 850; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 10px; }
+  .pc-col.pros .pc-label { color: #15803d; }
+  .pc-col.cons .pc-label { color: #be123c; }
+  [data-theme="dark"] .pc-col.pros .pc-label { color: #4ade80; }
+  [data-theme="dark"] .pc-col.cons .pc-label { color: #fb7185; }
+  .pc-col ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+  .pc-col li { position: relative; padding-left: 18px; font-size: 13px; line-height: 1.45; }
+  .pc-col.pros li::before { content: "+"; position: absolute; left: 0; top: 0; color: #16a34a; font-weight: 900; }
+  .pc-col.cons li::before { content: "−"; position: absolute; left: 0; top: 0; color: #e11d48; font-weight: 900; }
+  .note-box {
+    display: flex; gap: 12px; padding: 14px 16px; border-radius: 16px;
+    background: color-mix(in srgb, #f59e0b 9%, var(--card));
+    border: 1px solid color-mix(in srgb, #f59e0b 28%, var(--line));
+    font-size: 13px; line-height: 1.55; color: var(--ink);
+  }
+  .note-ico { flex-shrink: 0; }
+  .caption-details { margin-top: 8px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); overflow: hidden; }
+  .caption-details summary {
+    cursor: pointer; padding: 14px 16px; font-weight: 750; font-size: 13.5px;
+    list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .caption-details summary::-webkit-details-marker { display: none; }
+  .caption-details summary::after { content: "+"; font-size: 19px; color: var(--muted); flex-shrink: 0; }
+  .caption-details[open] summary::after { content: "−"; }
+  .caption-text { padding: 0 16px 16px; font-size: 13px; line-height: 1.62; color: var(--muted); white-space: pre-wrap; word-break: break-word; }
+  .detail-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+  .tag { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); color: var(--muted); }
+  .source-footnote { margin-top: 18px; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+
+  /* Footer */
+  .site-footer { padding: 30px 0 40px; color: var(--muted); font-size: 12px; }
+  .site-footer .container { display: flex; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 20px; }
+
+  /* Dark tweaks for computed accent text */
+  [data-theme="dark"] .type-badge,
+  [data-theme="dark"] .open-hint,
+  [data-theme="dark"] .cat-link,
+  [data-theme="dark"] .cat-count,
+  [data-theme="dark"] .cat-pill { color: color-mix(in srgb, var(--c, var(--accent)) 55%, white); }
+  [data-theme="dark"] .cat-header .eyebrow { color: color-mix(in srgb, var(--c, var(--accent)) 55%, white); }
+  [data-theme="dark"] .ingredient-card h4 { color: color-mix(in srgb, var(--accent) 55%, white); }
+
+  @media (max-width: 980px) {
+    .hero { grid-template-columns: 1fr; gap: 26px; padding-top: 40px; align-items: start; }
+    .hero-stats { grid-template-columns: repeat(3, 1fr); }
+    .collection-grid { grid-template-columns: repeat(2, 1fr); }
+    .stat-card { padding: 14px; gap: 10px; }
+    .stat-ico { width: 36px; height: 36px; font-size: 17px; }
+    .stat-num { font-size: 24px; }
+  }
+  @media (max-width: 680px) {
+    .container { width: min(1160px, 100% - 28px); }
+    .topbar-inner { gap: 10px; }
+    .brand { margin-right: 0; }
+    .search-wrap { order: 3; width: 100%; }
+    .theme-toggle { margin-left: auto; }
+    .hero { padding-top: 32px; }
+    .hero-stats { grid-template-columns: 1fr; }
+    .stat-card { padding: 13px 15px; }
+    .collection-grid { grid-template-columns: 1fr; }
+    .items-grid { grid-template-columns: 1fr; }
+    .cat-header { padding: 20px; gap: 14px; flex-direction: column; }
+    .cat-header .cat-icon { width: 58px; height: 58px; font-size: 29px; border-radius: 18px; }
+    .archive-note { grid-template-columns: 1fr; padding: 20px; }
+    .archive-note .big-ico { width: 48px; height: 48px; font-size: 22px; border-radius: 15px; }
+    .modal { padding: 10px; }
+    .modal-wrapper, .modal-panel { max-height: calc(100vh - 20px); }
+    .modal-hero { padding: 24px 18px 20px; }
+    .modal-body { padding: 20px 18px 24px; }
+    .modal-close { top: 10px; right: 10px; width: 36px; height: 36px; }
+    .proscons-grid { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-ornament" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="#/" aria-label="На главную">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.8h12a1 1 0 0 1 1 1v15.4l-7-4.2-7 4.2V4.8a1 1 0 0 1 1-1Z"/></svg>
+      </span>
+      <span class="brand-text">Сохранёнки<small>Instagram-архив</small></span>
+    </a>
+    <div class="search-wrap" id="searchWrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></svg>
+      <input id="searchInput" type="search" autocomplete="off" placeholder="Поиск: рецепт, Claude, сертификаты…" aria-label="Поиск по сохранёнкам">
+      <button class="search-clear" id="searchClear" type="button" aria-label="Очистить поиск">✕</button>
+    </div>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Переключить тему" title="Переключить тему">◐</button>
+  </div>
+</header>
+
+<main id="app" class="container"></main>
+
+<footer class="site-footer">
+  <div class="container">
+    <span>Собрано из официальной выгрузки Instagram от 29 декабря 2026 года.</span>
+    <span>Локальный офлайн-файл · без внешних запросов</span>
+  </div>
+</footer>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-wrapper" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-close" id="modalClose" type="button" aria-label="Закрыть">✕</button>
+    <div class="modal-panel" id="modalPanel"></div>
+  </div>
+</div>
+
+<script>
+window.__DATA__ = __DATA_JSON__;
+</script>
+<script>
+(function () {
+  "use strict";
+
+  const DATA = window.__DATA__;
+  const CATS = Object.fromEntries(DATA.categories.map(c => [c.id, c]));
+  const ITEMS = Object.fromEntries(DATA.items.map(i => [i.id, i]));
+  const COL_META = Object.fromEntries((DATA.collections || []).map(c => [c.name, c]));
+  const app = document.getElementById("app");
+  const searchInput = document.getElementById("searchInput");
+  const searchWrap = document.getElementById("searchWrap");
+  const searchClear = document.getElementById("searchClear");
+  const modal = document.getElementById("modal");
+  const modalPanel = document.getElementById("modalPanel");
+  const modalClose = document.getElementById("modalClose");
+  const themeToggle = document.getElementById("themeToggle");
+
+  const state = { query: "", lastFocus: null, modalOpen: false };
+
+  const esc = (value) => String(value == null ? "" : value).replace(/[&<>"']/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[ch]));
+
+  const sanitizeUrl = (url) => {
+    if (!url) return "";
+    try {
+      const u = new URL(url, location.href);
+      return (u.protocol === "http:" || u.protocol === "https:" || u.protocol === "mailto:") ? u.href : "";
+    } catch (e) { return ""; }
+  };
+
+  const plural = (n, forms) => {
+    const n10 = n % 10, n100 = n % 100;
+    if (n10 === 1 && n100 !== 11) return forms[0];
+    if (n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20)) return forms[1];
+    return forms[2];
+  };
+  const savedWord = (n) => plural(n, ["сохранёнка", "сохранёнки", "сохранёнок"]);
+
+  const MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+  const fmtDate = (iso) => {
+    if (!iso) return "";
+    const parts = iso.split("-").map(Number);
+    if (parts.length !== 3) return iso;
+    return parts[2] + " " + MONTHS[parts[1] - 1] + " " + parts[0];
+  };
+
+  const itemsByCat = (catId) => DATA.items.filter(i => i.category === catId);
+  const catColor = (item) => (CATS[item.category] || {}).color || "#ee2a7b";
+
+  /* ---------- card templates ---------- */
+
+  function itemCard(item) {
+    const cat = CATS[item.category] || { name: "Без категории", color: "#ee2a7b", icon: "📌" };
+    const author = item.author || {};
+    const authorLabel = author.username ? "@" + author.username : (author.name || "автор не указан");
+    const cols = (item.collections || []).map(c => `<span class="col-mini">📁 ${esc(c)}</span>`).join("");
+    const chips = (item.highlights || []).slice(0, 3).map(h => `<span class="hl-chip">${esc(h)}</span>`).join("");
+    return `
+      <article class="item-card" data-open-item="${esc(item.id)}" tabindex="0" role="button" aria-label="Открыть: ${esc(item.title)}" style="--c:${esc(cat.color)}">
+        <div class="item-top">
+          <span class="type-badge">${esc(item.type)}</span>
+          <span class="item-date">${esc(fmtDate(item.saved_at))}</span>
+        </div>
+        <h3>${esc(item.title)}</h3>
+        <p>${esc(item.summary)}</p>
+        ${chips ? `<div class="hl-row">${chips}</div>` : ""}
+        <div class="item-foot">
+          <span class="author-mini">${esc(authorLabel)}</span>
+          ${cols}
+          <span class="open-hint">Подробнее →</span>
+        </div>
+      </article>`;
+  }
+
+  function renderHome() {
+    const catCards = DATA.categories.map(cat => {
+      const items = itemsByCat(cat.id);
+      const preview = items.slice(0, 2).map(i => `<span>${esc(i.title)}</span>`).join("")
+        + (items.length > 2 ? `<span class="more">+ ещё ${items.length - 2}</span>` : "");
+      return `
+        <a class="cat-card" href="#/category/${esc(cat.id)}" style="--c:${esc(cat.color)}">
+          <div class="cat-top">
+            <span class="cat-icon" aria-hidden="true">${esc(cat.icon)}</span>
+            <span class="cat-count">${items.length} ${savedWord(items.length)}</span>
+          </div>
+          <h3>${esc(cat.name)}</h3>
+          <p>${esc(cat.description)}</p>
+          <div class="cat-preview">${preview}</div>
+          <span class="cat-link">Открыть категорию <span class="arrow">→</span></span>
+        </a>`;
+    }).join("");
+
+    const colCards = (DATA.collections || []).map(col => `
+      <a class="collection-card" href="#/collection/${encodeURIComponent(col.name)}">
+        <span class="col-icon" aria-hidden="true">${esc(col.icon || "📁")}</span>
+        <div>
+          <h3>${esc(col.name)} <span class="count">${col.count}</span></h3>
+          <p>${esc(col.description || "")}</p>
+        </div>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>`).join("");
+
+    app.innerHTML = `
+      <section class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow"><span class="dot"></span> Instagram · выгрузка от ${esc(DATA.meta.export_date_human || DATA.meta.export_date || "")}</span>
+          <h1>Сохранёнки,<br><span class="grad">разобранные по полочкам</span></h1>
+          <p class="lead">${DATA.meta.total} постов из вашего архива Instagram: категории, краткая суть и детали по клику. Рецепты — с ингредиентами, тренировки — с упражнениями, подборки — со списками.</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" id="scrollCats" type="button">Смотреть категории ↓</button>
+            <button class="btn btn-ghost" id="randomBtn" type="button">🎲 Случайная сохранёнка</button>
+          </div>
+        </div>
+        <aside class="hero-stats" aria-label="Статистика архива">
+          <div class="stat-card"><span class="stat-ico">📌</span><div><div class="stat-num">${DATA.meta.total}</div><div class="stat-label">${savedWord(DATA.meta.total)} в архиве</div></div></div>
+          <div class="stat-card"><span class="stat-ico">🗂️</span><div><div class="stat-num">${DATA.categories.length}</div><div class="stat-label">${plural(DATA.categories.length, ["категория", "категории", "категорий"])} для навигации</div></div></div>
+          <div class="stat-card"><span class="stat-ico">📁</span><div><div class="stat-num">${(DATA.collections || []).length}</div><div class="stat-label">${plural((DATA.collections || []).length, ["исходная подборка", "исходные подборки", "исходных подборок"])} из Instagram</div></div></div>
+        </aside>
+      </section>
+
+      <section id="categories" aria-labelledby="categoriesTitle">
+        <div class="section-head">
+          <h2 id="categoriesTitle">Категории</h2>
+          <p>Нажмите на карточку, чтобы открыть все сохранёнки раздела</p>
+        </div>
+        <div class="category-grid">${catCards}</div>
+      </section>
+
+      <section aria-labelledby="collectionsTitle">
+        <div class="section-head">
+          <h2 id="collectionsTitle">Ваши исходные подборки</h2>
+          <p>Как они были разложены в Instagram</p>
+        </div>
+        <div class="collection-grid">${colCards}</div>
+      </section>
+
+      <section class="archive-note" aria-label="Как устроен архив">
+        <span class="big-ico" aria-hidden="true">🗂️</span>
+        <div>
+          <h3>Как устроен этот архив</h3>
+          <p>Внутри — ${DATA.meta.total} сохранённых публикаций из официальной выгрузки Instagram. Для каждого поста сохранены автор, дата, ссылка на оригинал и исходная подборка.</p>
+          <p>Где в описании был рецепт, список или инструкция — мы разложили их по шагам. Где автор только обещал прислать подборку за кодовое слово, честно отметили, что содержимого в архиве нет: медиафайлы и видео Instagram в такую выгрузку не попадают.</p>
+        </div>
+      </section>
+    `;
+
+    app.querySelector("#scrollCats").addEventListener("click", () => {
+      document.getElementById("categories").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    app.querySelector("#randomBtn").addEventListener("click", () => {
+      const random = DATA.items[Math.floor(Math.random() * DATA.items.length)];
+      if (random) openItem(random.id, app.querySelector("#randomBtn"));
+    });
+  }
+
+  function catHeader(cat, subtitle, icon, count) {
+    return `
+      <div class="cat-header" style="--c:${esc(cat.color)}">
+        <span class="cat-icon" aria-hidden="true">${esc(icon)}</span>
+        <div>
+          <span class="eyebrow">${esc(subtitle)}</span>
+          <h1>${esc(cat.name)}</h1>
+          <p>${esc(cat.description)}</p>
+        </div>
+      </div>`;
+  }
+
+  function renderCategory(catId) {
+    const cat = CATS[catId];
+    if (!cat) { location.hash = "#/"; return; }
+    const items = itemsByCat(catId);
+    const html = `
+      <div class="view">
+        <a class="back-link" href="#/">← Все категории</a>
+        ${catHeader(cat, `Категория · ${items.length} ${savedWord(items.length)}`, cat.icon)}
+        <div class="items-grid">${items.map(itemCard).join("")}</div>
+      </div>`;
+    app.innerHTML = html;
+  }
+
+  function renderCollection(name) {
+    const items = DATA.items.filter(i => (i.collections || []).includes(name));
+    const meta = COL_META[name] || { icon: "📁", description: "" };
+    const cat = { name, color: "#c0265e", description: meta.description || "Исходная подборка из Instagram." };
+    const html = `
+      <div class="view">
+        <a class="back-link" href="#/">← Все категории</a>
+        ${catHeader(cat, `Исходная подборка · ${items.length} ${savedWord(items.length)}`, meta.icon || "📁")}
+        ${items.length ? `<div class="items-grid">${items.map(itemCard).join("")}</div>` : `<div class="empty-state"><div class="big">📭</div><h3>В этой подборке пока пусто</h3><p>В выгрузке нет постов для этой подборки.</p></div>`}
+      </div>`;
+    app.innerHTML = html;
+  }
+
+  function renderSearch() {
+    const q = state.query.toLowerCase().trim();
+    const words = q.split(/\s+/).filter(Boolean);
+    const score = (item) => {
+      const cat = CATS[item.category] || {};
+      const author = item.author || {};
+      const title = (item.title || "").toLowerCase();
+      const summary = (item.summary || "").toLowerCase();
+      const extra = [item.type, item.caption, (item.tags || []).join(" "), (item.highlights || []).join(" "), cat.name, (item.collections || []).join(" "), author.name, author.username].join(" ").toLowerCase();
+      let total = 0;
+      for (const w of words) {
+        let s = 0;
+        if (title.includes(w)) s += 6;
+        if ((item.tags || []).join(" ").toLowerCase().includes(w)) s += 4;
+        if ((item.highlights || []).join(" ").toLowerCase().includes(w)) s += 3;
+        if (summary.includes(w)) s += 2;
+        if (extra.includes(w)) s += 1;
+        if (!s) return 0;
+        total += s;
+      }
+      return total;
+    };
+    const results = DATA.items
+      .map(item => ({ item, s: score(item) }))
+      .filter(x => x.s > 0)
+      .sort((a, b) => b.s - a.s || b.item.saved_at.localeCompare(a.item.saved_at))
+      .map(x => x.item);
+
+    const html = `
+      <div class="view">
+        <div class="search-head">
+          <a class="back-link" href="#/">← На главную</a>
+          <h1>Поиск: «${esc(state.query)}»</h1>
+          <p>${results.length ? `Найдено ${results.length} ${savedWord(results.length)}` : "Ничего не найдено"}</p>
+        </div>
+        ${results.length
+          ? `<div class="items-grid">${results.map(itemCard).join("")}</div>`
+          : `<div class="empty-state"><div class="big">🔍</div><h3>Попробуйте другой запрос</h3><p>Например: «рецепт», «Claude», «сертификаты», «йога» или «Mac». Поиск идёт по названиям, описаниям, тегам и авторам.</p></div>`}
+      </div>`;
+    app.innerHTML = html;
+  }
+
+  /* ---------- modal ---------- */
+
+  function sectionHTML(s) {
+    const title = s.title ? `<h3 class="detail-heading">${esc(s.title)}</h3>` : "";
+    switch (s.kind) {
+      case "text":
+        return `<section class="detail-section">${title}<p class="detail-text">${esc(s.text)}</p></section>`;
+      case "list":
+        return `<section class="detail-section">${title}<ul class="detail-list">${(s.items || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></section>`;
+      case "steps":
+        return `<section class="detail-section">${title}<ol class="detail-steps">${(s.items || []).map(x => `<li>${esc(x)}</li>`).join("")}</ol></section>`;
+      case "ingredients":
+        return `<section class="detail-section">${title}<div class="ingredient-grid">${(s.groups || []).map(g => `<div class="ingredient-card"><h4>${esc(g.name)}</h4><ul>${(g.items || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</div></section>`;
+      case "proscons": {
+        const blocks = s.blocks || [];
+        const showName = blocks.length > 1 || (blocks[0] && blocks[0].name !== s.title);
+        return `<section class="detail-section">${title}${blocks.map(b => `${showName ? `<h4 style="margin:0 0 8px;font-size:14px;letter-spacing:-.01em">${esc(b.name)}</h4>` : ""}<div class="proscons-grid"><div class="pc-col pros"><div class="pc-label">✓ Плюсы</div><ul>${(b.pros || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div><div class="pc-col cons"><div class="pc-label">✕ Минусы</div><ul>${(b.cons || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div>`).join("")}</section>`;
+      }
+      case "note":
+        return `<section class="detail-section"><div class="note-box"><span class="note-ico" aria-hidden="true">💡</span><div>${s.title ? `<strong>${esc(s.title)}.</strong> ` : ""}${esc(s.text)}</div></div></section>`;
+      default:
+        return "";
+    }
+  }
+
+  function modalHTML(item) {
+    const cat = CATS[item.category] || { name: "Без категории", icon: "📌", color: "#ee2a7b" };
+    const author = item.author || {};
+    const authorUrl = sanitizeUrl(author.url);
+    const authorName = author.name || author.username || "Автор не указан";
+    const authorHTML = authorUrl
+      ? `<a href="${esc(authorUrl)}" target="_blank" rel="noopener noreferrer">${esc(authorName)}</a>`
+      : `<span>${esc(authorName)}</span>`;
+    const handle = author.username ? `<span class="handle">@${esc(author.username)}</span>` : "";
+    const collections = (item.collections || []).length
+      ? `<span>📁 ${item.collections.map(esc).join(" · ")}</span>` : "";
+    const links = (item.links || []).map(l => {
+      const url = sanitizeUrl(l.url);
+      return url ? `<a class="btn btn-ghost" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)} ↗</a>` : "";
+    }).join("");
+    const tags = (item.tags || []).map(t => `<span class="tag">#${esc(t)}</span>`).join("");
+    const highlights = (item.highlights || []).map(h => `<span class="hl-chip">${esc(h)}</span>`).join("");
+    const sections = (item.sections || []).map(sectionHTML).join("");
+    const caption = item.caption ? `
+      <details class="caption-details">
+        <summary>Оригинальное описание поста</summary>
+        <div class="caption-text">${esc(item.caption)}</div>
+      </details>` : "";
+
+    return `
+      <div class="modal-hero" style="--c:${esc(cat.color)}">
+        <div class="modal-badges">
+          <span class="cat-pill">${esc(cat.icon)} ${esc(cat.name)}</span>
+          <span class="type-badge">${esc(item.type)}</span>
+        </div>
+        <h2 id="modalTitle">${esc(item.title)}</h2>
+        <p class="modal-summary">${esc(item.summary)}</p>
+        ${highlights ? `<div class="hl-row">${highlights}</div>` : ""}
+        <div class="modal-meta">
+          <span>👤 ${authorHTML} ${handle}</span>
+          <span>🗓 Сохранено ${esc(fmtDate(item.saved_at))}</span>
+          ${collections}
+        </div>
+        <div class="modal-actions">
+          <a class="btn btn-primary" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">Открыть оригинал в Instagram ↗</a>
+          ${links}
+        </div>
+      </div>
+      <div class="modal-body">
+        ${sections}
+        ${caption}
+        ${tags ? `<div class="detail-tags">${tags}</div>` : ""}
+        <p class="source-footnote">Источник: официальная выгрузка Instagram от ${esc(fmtDate(DATA.meta.export_date))}. В архив попадают описания, ссылки и метаданные постов; содержимое видео и медиафайлы в выгрузке отсутствуют.</p>
+      </div>`;
+  }
+
+  function openItem(id, trigger) {
+    const item = ITEMS[id];
+    if (!item) return;
+    state.lastFocus = trigger || document.activeElement;
+    modalPanel.innerHTML = modalHTML(item);
+    modalPanel.scrollTop = 0;
+    modal.hidden = false;
+    state.modalOpen = true;
+    document.body.classList.add("modal-open");
+    requestAnimationFrame(() => modal.classList.add("show"));
+    modalClose.focus({ preventScroll: true });
+  }
+
+  function closeModal() {
+    if (!state.modalOpen) return;
+    state.modalOpen = false;
+    modal.classList.remove("show");
+    document.body.classList.remove("modal-open");
+    window.setTimeout(() => {
+      if (!state.modalOpen) { modal.hidden = true; modalPanel.innerHTML = ""; }
+      if (state.lastFocus && typeof state.lastFocus.focus === "function") {
+        try { state.lastFocus.focus({ preventScroll: true }); } catch (e) {}
+      }
+    }, 180);
+  }
+
+  /* ---------- routing & events ---------- */
+
+  function route() {
+    if (state.query) { renderSearch(); return; }
+    const raw = location.hash.replace(/^#\/?/, "");
+    const parts = raw.split("/").filter(Boolean).map(p => { try { return decodeURIComponent(p); } catch (e) { return p; } });
+    if (parts[0] === "category" && CATS[parts[1]]) renderCategory(parts[1]);
+    else if (parts[0] === "collection" && parts[1]) renderCollection(parts[1]);
+    else renderHome();
+  }
+
+  function clearSearch() {
+    state.query = "";
+    searchInput.value = "";
+    searchWrap.classList.remove("has-value");
+  }
+
+  window.addEventListener("hashchange", () => {
+    if (state.query) clearSearch();
+    route();
+    window.scrollTo({ top: 0, behavior: "auto" });
+  });
+
+  app.addEventListener("click", (event) => {
+    const card = event.target.closest("[data-open-item]");
+    if (card) { event.preventDefault(); openItem(card.dataset.openItem, card); }
+  });
+
+  app.addEventListener("keydown", (event) => {
+    if ((event.key === "Enter" || event.key === " ") && event.target.matches("[data-open-item]")) {
+      event.preventDefault();
+      openItem(event.target.dataset.openItem, event.target);
+    }
+  });
+
+  searchInput.addEventListener("input", () => {
+    state.query = searchInput.value.trim();
+    searchWrap.classList.toggle("has-value", searchInput.value.length > 0);
+    if (state.query) renderSearch(); else route();
+  });
+  searchInput.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      searchInput.value = "";
+      clearSearch();
+      route();
+      searchInput.blur();
+    }
+  });
+  searchClear.addEventListener("click", () => {
+    clearSearch();
+    route();
+    searchInput.focus();
+  });
+
+  modalClose.addEventListener("click", closeModal);
+  modal.addEventListener("click", (event) => { if (event.target === modal) closeModal(); });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && state.modalOpen) closeModal();
+  });
+
+  /* theme */
+  const setTheme = (theme) => {
+    document.documentElement.setAttribute("data-theme", theme);
+    themeToggle.textContent = theme === "dark" ? "☀️" : "🌙";
+    themeToggle.setAttribute("aria-label", theme === "dark" ? "Включить светлую тему" : "Включить тёмную тему");
+    try { localStorage.setItem("insta-saves-theme", theme); } catch (e) {}
+  };
+  let initialTheme = "light";
+  try {
+    const stored = localStorage.getItem("insta-saves-theme");
+    if (stored === "dark" || stored === "light") initialTheme = stored;
+    else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) initialTheme = "dark";
+  } catch (e) {}
+  setTheme(initialTheme);
+  themeToggle.addEventListener("click", () => {
+    setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+
+  route();
+})();
+</script>
+</body>
+</html>
